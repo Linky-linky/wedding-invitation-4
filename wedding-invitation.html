@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>دعوة زفاف</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    min-height:100vh;
+    background: radial-gradient(circle at 50% 30%, #dcc08a 0%, #ffffff 60%, #201e35 100%);
+    font-family:'Amiri', serif;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  /* sparkles */
+  .sparkle {
+    position:absolute;
+    width:6px;height:6px;
+    background:#dc0707;
+    border-radius:50%;
+    box-shadow:0 0 10px #770d75, 0 0 20px #e007e8;
+    animation: float 6s linear infinite;
+    opacity:0;
+  }
+  @keyframes float {
+    0%{transform:translateY(100vh) scale(.4); opacity:0;}
+    20%{opacity:1;}
+    100%{transform:translateY(-10vh) scale(1.2); opacity:0;}
+  }
+
+  /* falling petals */
+  .petal{
+    position:absolute;
+    top:-30px;
+    width:18px;height:18px;
+    background:radial-gradient(circle at 30% 30%, #ffd1dc, #e96b8c);
+    border-radius:150% 0 150% 0;
+    opacity:0;
+    animation: fall linear infinite;
+    pointer-events:none;
+    z-index:5;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-10vh) rotate(0); opacity:0;}
+    10%{opacity:1;}
+    100%{transform:translateY(110vh) rotate(720deg); opacity:0;}
+  }
+
+  /* Stage */
+  .stage{
+    position:relative;
+    width:min(92vw, 520px);
+    height:min(70vh, 360px);
+    perspective:1500px;
+  }
+
+  /* Envelope */
+  .envelope{
+    position:absolute; inset:0;
+    background: linear-gradient(135deg,#fffaf2,#f3e3c8);
+    border-radius:14px;
+    box-shadow:0 30px 60px rgba(0,0,0,.35), inset 0 0 30px rgba(180,140,90,.15);
+    overflow:hidden;
+    transition: transform 1s ease, opacity .8s ease .8s;
+  }
+  .envelope.open{ transform: translateY(80vh) scale(.6); opacity:0; pointer-events:none;}
+
+  /* envelope back triangles */
+  .env-side{ position:absolute; width:50%; height:100%; top:0;
+    background:linear-gradient(135deg,#ededee,#b8895a);
+  }
+  .env-left{ left:0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .env-right{ right:0; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+  .env-bottom{
+    position:absolute; bottom:0; left:0; width:100%; height:55%;
+    background:linear-gradient(135deg,#f3e0bd,#dcc08a);
+    clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 60%, 0 0);
+  }
+
+  /* flap */
+  .flap{
+    position:absolute; top:0; left:0; width:100%; height:55%;
+    background:linear-gradient(135deg,#fff8ec,#e8d4ad);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 1.2s ease;
+    box-shadow:0 4px 8px rgba(0,0,0,.08);
+    z-index:4;
+  }
+  .envelope.open .flap{ transform: rotateX(180deg); }
+
+  /* wax seal */
+  .seal{
+    position:absolute; top:42%; left:50%;
+    width:70px;height:70px;
+    margin:-35px 0 0 -35px;
+    background: radial-gradient(circle at 35% 30%, #d96a7a, #8c1e2b 70%);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:#ffe9c8; font-family:'Great Vibes', cursive; font-size:34px;
+    box-shadow:0 6px 14px rgba(0,0,0,.4), inset 0 0 10px rgba(0,0,0,.3);
+    z-index:5;
+    cursor:pointer;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.06);}
+  }
+  .seal::before{
+    content:""; position:absolute; inset:6px;
+    border:1px dashed rgba(255,233,200,.5); border-radius:50%;
+  }
+
+  /* Open button */
+  .open-btn{
+    position:absolute;
+    bottom:-70px; left:50%; transform:translateX(-50%);
+    background: linear-gradient(135deg,#b8895a,#7a4f29);
+    color:#fff7e6;
+    border:none;
+    padding:14px 34px;
+    font-size:18px;
+    font-family:'Amiri', serif;
+    border-radius:50px;
+    cursor:pointer;
+    letter-spacing:1px;
+    box-shadow:0 10px 25px rgba(0,0,0,.3);
+    transition: transform .3s, box-shadow .3s;
+    z-index:6;
+  }
+  .open-btn:hover{ transform:translateX(-50%) translateY(-3px); box-shadow:0 14px 30px rgba(0,0,0,.4);}
+
+  /* Invitation card */
+  .card{
+    position:absolute; inset:0;
+    background: linear-gradient(160deg, #fffaf2 0%, #f3e3c8 100%);
+    border:2px solid #b8895a;
+    border-radius:18px;
+    padding:30px 22px;
+    text-align:center;
+    color:#5b3a1d;
+    opacity:0;
+    transform: translateY(40px) scale(.9);
+    transition: all 1s ease 1.2s;
+    box-shadow:0 30px 60px rgba(0,0,0,.4);
+    overflow-y:auto;
+  }
+  .envelope.open ~ .card{ opacity:1; transform: translateY(0) scale(1); }
+
+  .card::before, .card::after{
+    content:""; position:absolute; width:60px; height:60px;
+    border:2px solid #b8895a; opacity:.6;
+  }
+  .card::before{ top:8px; left:8px; border-right:none; border-bottom:none; border-radius:14px 0 0 0;}
+  .card::after{ bottom:8px; right:8px; border-left:none; border-top:none; border-radius:0 0 14px 0;}
+
+  .ornament{ font-size:28px; color:#b8895a; }
+  .title{ font-family:'Great Vibes', cursive; font-size:42px; color:#8a5a2b; margin:6px 0;}
+  .sub{ font-size:15px; color:#7a5230; margin-bottom:14px;}
+  .names{
+    font-family:'Great Vibes', cursive;
+    font-size:46px;
+    background:linear-gradient(135deg,#a87330,#5b3a1d);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin:6px 0;
+    line-height:1.1;
+  }
+  .amp{ font-size:30px; color:#b8895a; display:block; margin:4px 0;}
+  .details{
+    margin:16px auto 8px;
+    display:flex; justify-content:center; gap:18px; flex-wrap:wrap;
+    font-size:15px;
+  }
+  .details div{
+    background:rgba(184,137,90,.1);
+    padding:8px 14px;
+    border-radius:10px;
+    border:1px solid rgba(184,137,90,.3);
+  }
+  .quote{ font-size:13px; color:#8a6a44; margin-top:10px; font-style:italic;}
+
+  @media (max-width:480px){
+    .title{font-size:32px;} .names{font-size:34px;}
+    .details{font-size:13px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- floating sparkles -->
+<script>
+  for(let i=0;i<25;i++){
+    const s=document.createElement('div');
+    s.className='sparkle';
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDelay=(Math.random()*6)+'s';
+    s.style.animationDuration=(4+Math.random()*5)+'s';
+    document.body.appendChild(s);
+  }
+</script>
+
+<div class="stage">
+  <div class="envelope" id="envelope">
+    <div class="env-side env-left"></div>
+    <div class="env-side env-right"></div>
+    <div class="env-bottom"></div>
+    <div class="flap"></div>
+    <div class="seal" onclick="openInvite()">د</div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="ornament">✦ ❀ ✦</div>
+    <div class="title">دعوة زفاف</div>
+    <div class="sub">يتشرف الأهل بدعوتكم لحضور حفل زفاف</div>
+    <div class="names">زياد</div>
+    <span class="amp">&</span>
+    <div class="names">ندي</div>
+    <div class="details">
+      <div>📅 الجمعة ١٥ مايو ٢٠٢٦</div>
+      <div>🕗 الساعة ٨ مساءً</div>
+      <div>📍 قاعة البستان </div>
+    </div>
+    <div class="quote">"ومن آياته أن خلق لكم من أنفسكم أزواجاً لتسكنوا إليها"</div>
+    <div class="ornament" style="margin-top:10px;">✦ ❀ ✦</div>
+  </div>
+
+  <button class="open-btn" id="openBtn" onclick="openInvite()">افتح الدعوة ✉</button>
+</div>
+
+<script>
+  function openInvite(){
+    document.getElementById('envelope').classList.add('open');
+    document.getElementById('openBtn').style.display='none';
+    // start petals
+    for(let i=0;i<30;i++){
+      const p=document.createElement('div');
+      p.className='petal';
+      p.style.left=Math.random()*100+'vw';
+      p.style.animationDuration=(5+Math.random()*6)+'s';
+      p.style.animationDelay=(Math.random()*4)+'s';
+      const hue=['#ffd1dc','#ffb6c1','#f8c8dc','#e96b8c'][Math.floor(Math.random()*4)];
+      p.style.background=`radial-gradient(circle at 30% 30%, ${hue}, #c0556e)`;
+      document.body.appendChild(p);
+    }
+  }
+</script>
+</body>
+</html>
